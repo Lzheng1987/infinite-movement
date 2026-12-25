@@ -1,0 +1,25 @@
+# 运行期生成的数据库与测试乐谱数据
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# 编译产物与备份
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# 本地测试环境启动脚本与调试截图 / 临时文件
+启动服务.bat
+*.png
+*.jpg
+*.jpeg
+*.log
+*.tmp
+
+# 工作区辅助目录
+.workbuddy/
+.playwright-cli/
