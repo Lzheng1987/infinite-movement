@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>无限乐章 · 3D 空间乐谱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='35%25' cy='30%25'%3E%3Cstop offset='0%25' stop-color='%23fff'/%3E%3Cstop offset='45%25' stop-color='%236c8cff'/%3E%3Cstop offset='100%25' stop-color='%23b06cff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <header class="side-head">
+      <div class="logo">
+        <span class="logo-dot"></span>
+        <h1>无限乐章</h1>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="tabCompose">🎼 乐谱</button>
+      <button class="tab" data-tab="tabLibrary">📚 乐谱库</button>
+      <button class="tab" data-tab="tabStyle">🎨 样式</button>
+    </nav>
+
+    <div id="tabCompose" class="tabpane show">
+      <section class="panel">
+        <h2>🎲 生成乐谱</h2>
+        <div class="gen-grid">
+          <label>调性
+            <select id="genKey">
+              <option>C</option><option>D</option><option>E</option><option>F</option>
+              <option>G</option><option>A</option><option>B</option>
+              <option>F#</option><option>Bb</option><option>Eb</option>
+            </select>
+          </label>
+          <label>音阶
+            <select id="genScale">
+              <option value="major">大调</option>
+              <option value="minor">小调</option>
+              <option value="pentatonic">五声音阶</option>
+            </select>
+          </label>
+          <label>风格
+            <select id="genStyle">
+              <option value="random">随机漫步</option>
+              <option value="scale">音阶跑动</option>
+              <option value="arp">和弦琶音</option>
+              <option value="pop">流行旋律</option>
+            </select>
+          </label>
+          <label>速度 <input type="number" id="genBpm" value="110" min="40" max="220"></label>
+          <label>小节 <input type="number" id="genBars" value="8" min="2" max="64"></label>
+          <label>密度 <input type="range" id="genDensity" min="0.2" max="1" step="0.1" value="0.6"></label>
+        </div>
+        <label class="chk"><input type="checkbox" id="genBass" checked> 加入低音声部</label>
+        <button class="btn btn-primary" id="btnGen">🎲 生成乐谱</button>
+      </section>
+
+      <section class="panel">
+        <h2>导入乐谱</h2>
+        <div class="import-row">
+          <label class="btn btn-primary" for="midiFile">
+            🎵 MIDI 文件
+            <input type="file" id="midiFile" accept=".mid,.midi" hidden>
+          </label>
+        </div>
+        <details class="text-import">
+          <summary>✏️ 文本记谱导入</summary>
+          <p class="hint">格式：<code>C4 D4 E4:2 R</code>（空格分隔，<code>:n</code> 为拍数，<code>R</code> 休止，支持 <code>#/b</code>）</p>
+          <input type="text" id="textName" placeholder="乐谱名称" value="我的乐谱">
+          <textarea id="textInput" placeholder="C4 D4 E4 C4 C4 D4 E4:2" rows="3"></textarea>
+          <div class="import-row">
+            <input type="number" id="textBpm" value="100" min="20" max="300" title="BPM">
+            <button class="btn btn-primary" id="btnText">导入</button>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div id="tabStyle" class="tabpane">
+      <section class="panel">
+        <h2>钢琴音色</h2>
+        <div class="gen-grid">
+          <label>音色
+            <select id="fxTimbre">
+              <option value="grand">🎹 大三角钢琴 Acoustic Grand</option>
+              <option value="bright">🔷 明亮钢琴 Bright Acoustic</option>
+              <option value="egrand">⚡ 电三角钢琴 Electric Grand</option>
+              <option value="honky">🎪 酒吧叮当钢琴 Honky-Tonk</option>
+              <option value="rhodes">🎛️ 电钢琴 1 · Rhodes</option>
+              <option value="wurly">🎛️ 电钢琴 2 · Wurlitzer</option>
+              <option value="harpsi">🪶 羽管键琴 Harpsichord</option>
+              <option value="clav">🎸 克拉维尼特 Clavinet</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>主题</h2>
+        <div class="gen-grid">
+          <label>场景风格
+            <select id="fxTheme">
+              <option value="light">☀️ 白昼（浅色）</option>
+              <option value="neon">🌃 霓虹（暗色发光）</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>小球样式</h2>
+        <div class="gen-grid">
+          <label>材质
+            <select id="fxBall">
+              <option value="classic">经典光泽</option>
+              <option value="glow">荧光发光</option>
+              <option value="metal">抛光金属</option>
+              <option value="glass">通透玻璃</option>
+              <option value="candy">哑光糖果</option>
+            </select>
+          </label>
+          <label>颜色
+            <select id="fxBallColor">
+              <option value="auto">🌈 音高彩虹（变色）</option>
+              <option value="#22d3ee">🩵 霓虹青</option>
+              <option value="#f472b6">🌸 樱花粉</option>
+              <option value="#fbbf24">⭐ 星辉金</option>
+              <option value="#34d399">🍃 翡翠绿</option>
+              <option value="#a78bfa">🔮 幻紫</option>
+              <option value="#f87171">🔥 落日红</option>
+              <option value="#ffffff">⚪ 纯白</option>
+            </select>
+          </label>
+          <label>大小 <span class="fx-val" id="fxBallSizeVal">1.0x</span>
+            <input type="range" id="fxBallSize" min="0.5" max="2" step="0.1" value="1">
+          </label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>拖尾效果</h2>
+        <div class="gen-grid">
+          <label>样式
+            <select id="fxTrail">
+              <option value="dots">点阵轨迹</option>
+              <option value="glow">光晕拖尾</option>
+              <option value="ribbon">光带轨迹</option>
+              <option value="none">无拖尾</option>
+            </select>
+          </label>
+          <label>长度 <span class="fx-val" id="fxTrailLenVal">1.0x</span>
+            <input type="range" id="fxTrailLen" min="0.3" max="2" step="0.1" value="1">
+          </label>
+        </div>
+        <label class="chk"><input type="checkbox" id="fxParticles" checked> 落地粒子与涟漪</label>
+      </section>
+      <section class="panel grow">
+        <p class="hint" style="font-size:12px;color:var(--dim);line-height:1.7">样式实时生效并自动保存在本机浏览器中，对全部乐谱有效。</p>
+      </section>
+    </div>
+
+    <div id="tabLibrary" class="tabpane">
+      <section class="panel grow">
+        <h2>乐谱库</h2>
+        <div id="scoreList" class="score-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <main id="stage">
+    <canvas id="cv"></canvas>
+    <button id="btnMenu" class="menu-btn" title="菜单">☰</button>
+    <div id="backdrop"></div>
+    <div id="emptyHint" class="empty-hint">
+      <div class="eh-icon">🎹</div>
+      <div class="eh-title">从左侧选择 / 导入 / 生成一份乐谱</div>
+      <div class="eh-sub">炫彩小球将在 3D 空间的乐谱平面上跟随节奏跳动</div>
+    </div>
+    <div id="hud">
+      <div class="hud-left">
+        <span id="hudName">—</span>
+        <span id="hudInfo"></span>
+      </div>
+      <div class="hud-right">
+        <span id="hudTime">0.0s</span>
+      </div>
+    </div>
+    <div id="seekWrap"><input type="range" id="seek" min="0" max="1000" value="0"></div>
+    <div id="controls">
+      <button class="ctl" id="btnPlay" title="播放/暂停">▶</button>
+      <button class="ctl" id="btnStop" title="回到开头">⏮</button>
+      <button class="ctl ctl-toggle" id="btnFollow" title="镜头跟随开/关">🎥</button>
+      <div class="ctl-group">
+        <span class="ctl-label">速度</span>
+        <input type="range" id="rate" min="0.5" max="1.5" step="0.05" value="1">
+        <span class="ctl-val" id="rateVal">1.0x</span>
+      </div>
+      <div class="ctl-group">
+        <span class="ctl-label">音量</span>
+        <input type="range" id="vol" min="0" max="1" step="0.05" value="0.7">
+      </div>
+      <div class="ctl-group">
+        <span class="ctl-label">视距</span>
+        <input type="range" id="zoom" min="10" max="40" step="1" value="20">
+      </div>
+    </div>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="/assets/lib/three.min.js"></script>
+<script src="/assets/lib/OrbitControls.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
