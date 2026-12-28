@@ -185,7 +185,7 @@ func (m *mcpServer) handleRPC(w http.ResponseWriter, r *http.Request) {
 		result, _ := json.Marshal(map[string]any{
 			"protocolVersion": ver,
 			"capabilities":    map[string]any{"tools": map[string]any{}},
-			"serverInfo":      map[string]any{"name": "scoremotion-mcp", "version": "1.0.0"},
+			"serverInfo":      map[string]any{"name": "scoremotion-mcp", "version": "1.0.1"},
 			"instructions":    "无限乐章（可视化音符跳动系统）MCP 服务：可列出/查询/生成/导入/删除乐谱，并完整支持和弦——write_chords（和弦进行写入，柱式/琶音/开放排列）、import_text_score（方括号和弦 [C4 E4 G4]:2）、generate_score style=chord（柱式和弦）；get_score 额外返回显式 chords 分组。乐谱可在 http://localhost:" + portStr + " 页面查看 3D 分身跳动效果。",
 		})
 		m.writeRPC(w, rpcResponse{JSONRPC: "2.0", ID: req.ID, Result: result})

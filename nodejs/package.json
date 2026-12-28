@@ -1,6 +1,6 @@
 {
   "name": "scoremotion-node",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "无限乐章（ScoreMotion）Node.js 版本：3D 空间乐谱可视化与算法作曲系统，零第三方依赖",
   "main": "server.js",
