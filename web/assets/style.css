@@ -11,6 +11,23 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* ---------- 滚动条（浅色主题：细圆角透明轨道） ---------- */
+* { scrollbar-width: thin; scrollbar-color: rgba(100, 120, 190, 0.32) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 120, 190, 0.30);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(79, 110, 242, 0.55);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-corner { background: transparent; }
+
 html, body {
   height: 100%;
   overflow: hidden;
@@ -33,14 +50,24 @@ html, body {
   box-shadow: 4px 0 18px rgba(60, 80, 150, 0.06);
 }
 
-.side-head { padding: 20px 18px 12px; }
+.side-head { padding: 20px 18px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .logo { display: flex; align-items: center; gap: 10px; }
 .logo-dot {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff, var(--accent) 45%, var(--accent2));
-  box-shadow: 0 0 10px rgba(79, 110, 242, 0.55);
+  width: 26px; height: 26px; display: block; flex: none;
+  border-radius: 7px;
 }
 .logo h1 { font-size: 20px; letter-spacing: 0.5px; }
+.mcp-link {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 5px 10px; border-radius: 8px;
+  font-size: 12px; font-weight: 600; line-height: 1;
+  color: var(--accent); text-decoration: none;
+  background: rgba(79, 110, 242, 0.10);
+  border: 1px solid rgba(79, 110, 242, 0.28);
+  transition: 0.15s;
+  white-space: nowrap;
+}
+.mcp-link:hover { background: rgba(79, 110, 242, 0.20); border-color: rgba(79, 110, 242, 0.55); }
 .sub { color: var(--dim); font-size: 12px; margin-top: 6px; }
 
 .panel { padding: 14px 18px; border-top: 1px solid var(--line); }
@@ -235,6 +262,72 @@ input[type="range"] {
 }
 .chk input { accent-color: var(--accent); }
 
+/* ---------- 样式面板：扁平化图标下拉 ---------- */
+.fx-dd { position: relative; width: 100%; }
+.fx-dd-native { display: none; }
+.fx-dd-btn {
+  width: 100%;
+  display: flex; align-items: center; gap: 7px;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+  text-align: left;
+  transition: 0.15s;
+  font-family: inherit;
+}
+.fx-dd-btn:hover, .fx-dd.open .fx-dd-btn { border-color: var(--accent); }
+.fx-dd-btn::after {
+  content: "";
+  margin-left: auto;
+  width: 6px; height: 6px; flex: none;
+  border-right: 1.6px solid var(--dim);
+  border-bottom: 1.6px solid var(--dim);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s;
+}
+.fx-dd.open .fx-dd-btn::after { transform: rotate(-135deg) translateY(-2px); }
+.fx-dd-cur { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; }
+.fx-dd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-dd-btn .fx-dd-label { flex: 1; min-width: 0; }
+.fx-ico { width: 16px; height: 16px; flex: none; color: var(--accent); }
+.fx-swatch {
+  width: 14px; height: 14px; flex: none;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+.fx-swatch-auto {
+  background: conic-gradient(#22d3ee 0 25%, #f472b6 0 50%, #fbbf24 0 75%, #34d399 0);
+}
+.fx-menu {
+  position: fixed; z-index: 1000;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 10px 28px rgba(30, 40, 80, 0.18);
+  max-height: 280px;
+  overflow-y: auto;
+}
+.fx-menu-item {
+  width: 100%;
+  display: flex; align-items: center; gap: 8px;
+  background: transparent; border: none;
+  color: var(--text);
+  border-radius: 7px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.fx-menu-item:hover { background: rgba(79, 110, 242, 0.10); }
+.fx-menu-item.active { background: rgba(79, 110, 242, 0.16); color: var(--accent); font-weight: 600; }
+
 /* ---------- 进度条 ---------- */
 #seekWrap {
   position: absolute; top: 40px; left: 0; right: 0;
@@ -338,10 +431,12 @@ body.theme-neon #sidebar {
   background: linear-gradient(180deg, #0e1220, #0a0d15);
   box-shadow: 4px 0 18px rgba(0, 0, 0, 0.55);
 }
-body.theme-neon .logo-dot {
-  background: radial-gradient(circle at 35% 30%, #fff, #58e6ff 40%, #7c9bff 70%, #b57cff);
-  box-shadow: 0 0 14px rgba(88, 230, 255, 0.8);
+body.theme-neon .mcp-link {
+  color: #9dbcff;
+  background: rgba(124, 155, 255, 0.12);
+  border-color: rgba(124, 155, 255, 0.4);
 }
+body.theme-neon .mcp-link:hover { background: rgba(124, 155, 255, 0.22); border-color: #7c9bff; }
 body.theme-neon .tab, body.theme-neon .btn,
 body.theme-neon .score-card, body.theme-neon .ctl,
 body.theme-neon input[type="number"], body.theme-neon select,
@@ -394,3 +489,34 @@ body.theme-neon #toast {
 }
 body.theme-neon #toast.err { color: #ff5c7c; }
 body.theme-neon .eh-icon { filter: drop-shadow(0 6px 18px rgba(88,230,255,0.45)); }
+
+/* ---------- 霓虹主题：滚动条（深色细圆角，融入暗底） ---------- */
+body.theme-neon * { scrollbar-color: rgba(124, 155, 255, 0.32) transparent; }
+body.theme-neon ::-webkit-scrollbar-thumb {
+  background: rgba(124, 155, 255, 0.28);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.theme-neon ::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 200, 255, 0.55);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+body.theme-neon ::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 霓虹主题：扁平图标下拉 ---------- */
+body.theme-neon .fx-dd-btn {
+  background: #12172a;
+  color: var(--text);
+  box-shadow: none;
+}
+body.theme-neon .fx-menu {
+  background: #12172a;
+  border-color: rgba(124, 155, 255, 0.28);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+body.theme-neon .fx-menu-item:hover { background: rgba(124, 155, 255, 0.12); }
+body.theme-neon .fx-menu-item.active {
+  background: rgba(124, 155, 255, 0.2);
+  color: #9dbcff;
+}

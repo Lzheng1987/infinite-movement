@@ -543,6 +543,7 @@ const mcpDocHTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>无限乐章 · MCP 服务</title>
+<link rel="icon" type="image/svg+xml" href="/assets/icon.svg">
 <style>
   body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
          background: #f4f5f7; color: #1a1c22; margin: 0; padding: 32px 16px; }
@@ -566,7 +567,7 @@ const mcpDocHTML = `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎼 无限乐章 · MCP 服务 <span class="badge">Streamable HTTP</span></h1>
+  <h1><img src="/assets/icon.svg" alt="" width="28" height="28" style="vertical-align:-5px;margin-right:6px;border-radius:7px">无限乐章 · MCP 服务 <span class="badge">Streamable HTTP</span></h1>
   <div class="sub">可视化音符跳动系统的 AI 工具接口 · JSON-RPC 2.0 · 零外部依赖，随主程序启动</div>
 
   <div class="card">
@@ -598,7 +599,7 @@ generate_score: {"style":"chord"}  ← 柱式和弦进行</pre>
   </div>
 
   <div class="card">
-    <h2>接入 WorkBuddy（~/.workbuddy/mcp.json）</h2>
+    <h2>客户端配置（MCP 通用）</h2>
     <pre>{
   "mcpServers": {
     "scoremotion": {
@@ -606,7 +607,7 @@ generate_score: {"style":"chord"}  ← 柱式和弦进行</pre>
     }
   }
 }</pre>
-    <p style="font-size:13px;color:#5a6072;margin:8px 0 0">保存后在 WorkBuddy 连接器管理页右侧「自定义连接器」中点击「信任」即可启用。</p>
+    <p style="font-size:13px;color:#5a6072;margin:8px 0 0">任何支持 Streamable HTTP 传输的 MCP 客户端均可按上述配置接入，将 <code>mcpServers</code> 条目合并到客户端配置文件中即可；服务地址随实际部署的端口调整。</p>
   </div>
 
   <div class="card">

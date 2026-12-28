@@ -1163,6 +1163,118 @@ document.getElementById("fxParticles").addEventListener("change", (e) => {
 });
 initFxPanel();
 
+/* ---------- 样式面板：扁平化图标下拉 ---------- */
+let fxMenuEl = null;
+let fxMenuBtn = null;
+
+function fxOptIconHTML(opt) {
+  if (opt.dataset.icon) {
+    return '<svg class="fx-ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + opt.dataset.icon + '"></use></svg>';
+  }
+  if (opt.dataset.swatch !== undefined) {
+    const cls = opt.dataset.swatch === "auto" ? "fx-swatch fx-swatch-auto" : "fx-swatch";
+    const bg = opt.dataset.swatch === "auto" ? "" : ' style="background:' + opt.value + '"';
+    return '<span class="' + cls + '"' + bg + '></span>';
+  }
+  return "";
+}
+function fxSyncBtn(wrap, sel) {
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt) return;
+  const cur = wrap.querySelector(".fx-dd-cur");
+  if (cur) cur.innerHTML = fxOptIconHTML(opt) + '<span class="fx-dd-label">' + opt.textContent.trim() + "</span>";
+}
+function fxPositionMenu() {
+  if (!fxMenuEl || !fxMenuBtn) return;
+  const r = fxMenuBtn.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const mw = Math.min(Math.max(r.width, 220), vw - 16);
+  fxMenuEl.style.width = mw + "px";
+  fxMenuEl.style.left = Math.max(8, Math.min(r.left, vw - mw - 8)) + "px";
+  const mh = fxMenuEl.offsetHeight;
+  let top = r.bottom + 4;
+  if (top + mh > vh - 8) top = Math.max(8, r.top - mh - 4);
+  fxMenuEl.style.top = top + "px";
+}
+function fxOnDocDown(e) {
+  if (fxMenuEl && (fxMenuEl.contains(e.target) || (fxMenuBtn && fxMenuBtn.contains(e.target)))) return;
+  closeFxMenu();
+}
+function fxOnKeyDown(e) {
+  if (e.key === "Escape") { const btn = fxMenuBtn; closeFxMenu(); if (btn) btn.focus(); }
+}
+function closeFxMenu() {
+  if (!fxMenuEl) return;
+  if (fxMenuBtn) { const w = fxMenuBtn.closest(".fx-dd"); if (w) w.classList.remove("open"); }
+  fxMenuEl.remove();
+  fxMenuEl = null;
+  fxMenuBtn = null;
+  document.removeEventListener("mousedown", fxOnDocDown, true);
+  document.removeEventListener("keydown", fxOnKeyDown, true);
+  window.removeEventListener("resize", fxPositionMenu);
+  window.removeEventListener("scroll", fxPositionMenu, true);
+}
+function openFxMenu(btn, sel) {
+  closeFxMenu();
+  fxMenuBtn = btn;
+  const wrap = btn.closest(".fx-dd");
+  if (wrap) wrap.classList.add("open");
+  const menu = document.createElement("div");
+  menu.className = "fx-menu";
+  menu.setAttribute("role", "listbox");
+  for (const opt of sel.options) {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "fx-menu-item" + (opt.value === sel.value ? " active" : "");
+    item.setAttribute("role", "option");
+    item.innerHTML = fxOptIconHTML(opt) + '<span class="fx-dd-label">' + opt.textContent.trim() + "</span>";
+    item.addEventListener("click", () => {
+      if (sel.value !== opt.value) {
+        sel.value = opt.value;
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      fxSyncBtn(wrap, sel);
+      closeFxMenu();
+      btn.focus();
+    });
+    menu.appendChild(item);
+  }
+  document.body.appendChild(menu);
+  fxMenuEl = menu;
+  fxPositionMenu();
+  document.addEventListener("mousedown", fxOnDocDown, true);
+  document.addEventListener("keydown", fxOnKeyDown, true);
+  window.addEventListener("resize", fxPositionMenu);
+  window.addEventListener("scroll", fxPositionMenu, true);
+}
+function enhanceFxSelect(sel) {
+  if (!sel || sel.dataset.fxEnhanced) return;
+  sel.dataset.fxEnhanced = "1";
+  const wrap = document.createElement("div");
+  wrap.className = "fx-dd";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "fx-dd-btn";
+  btn.setAttribute("aria-haspopup", "listbox");
+  const cur = document.createElement("span");
+  cur.className = "fx-dd-cur";
+  btn.appendChild(cur);
+  sel.parentNode.insertBefore(wrap, sel);
+  wrap.appendChild(btn);
+  wrap.appendChild(sel);
+  sel.classList.add("fx-dd-native");
+  sel.tabIndex = -1;
+  sel.setAttribute("aria-hidden", "true");
+  fxSyncBtn(wrap, sel);
+  btn.addEventListener("click", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (fxMenuEl && fxMenuBtn === btn) { closeFxMenu(); return; }
+    openFxMenu(btn, sel);
+  });
+}
+["fxTimbre", "fxTheme", "fxBallColor", "fxBall", "fxTrail"].forEach((id) => enhanceFxSelect(document.getElementById(id)));
+
 /* ---------- 移动端抽屉侧栏 ---------- */
 const isMobile = () => window.matchMedia("(max-width: 900px)").matches;
 function setDrawer(open) {

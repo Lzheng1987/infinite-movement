@@ -11,8 +11,10 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"syscall"
@@ -24,6 +26,7 @@ var webFS embed.FS
 
 func main() {
 	port := flag.Int("port", 10030, "HTTP 监听端口")
+	openPage := flag.Bool("open", true, "启动后自动在浏览器打开页面（-open=false 关闭）")
 	flag.Parse()
 
 	addr := fmt.Sprintf("0.0.0.0:%d", *port)
@@ -51,8 +54,23 @@ func main() {
 		serveIndex(w, root)
 	})
 	mux.HandleFunc("GET /assets/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-cache")
+		if strings.HasSuffix(r.URL.Path, ".svg") {
+			// 扁平化图标：长期缓存到浏览器本地
+			w.Header().Set("Cache-Control", "public, max-age=604800")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		fileServer.ServeHTTP(w, r)
+	})
+	mux.HandleFunc("GET /favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		data, err := fs.ReadFile(root, "assets/icon.svg")
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/svg+xml")
+		w.Header().Set("Cache-Control", "public, max-age=604800")
+		_, _ = w.Write(data)
 	})
 
 	mux.HandleFunc("GET /api/scores", h.listScores)
@@ -89,6 +107,17 @@ func main() {
 	log.Printf("  局域网访问: http://%s:%d", lanIP, *port)
 	log.Printf("========================================")
 
+	// 启动成功后自动在默认浏览器打开首页
+	if *openPage {
+		pageURL := fmt.Sprintf("http://localhost:%d/", *port)
+		go func() {
+			time.Sleep(200 * time.Millisecond)
+			if err := openBrowser(pageURL); err != nil {
+				log.Printf("自动打开浏览器失败: %v（请手动访问 %s）", err, pageURL)
+			}
+		}()
+	}
+
 	go func() {
 		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("HTTP 服务异常: %v", err)
@@ -113,6 +142,18 @@ func serveIndex(w http.ResponseWriter, root fs.FS) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache")
 	_, _ = w.Write(data)
+}
+
+// openBrowser 用系统默认浏览器打开指定 URL（不阻塞主进程）。
+func openBrowser(url string) error {
+	switch runtime.GOOS {
+	case "windows":
+		return exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
+	case "darwin":
+		return exec.Command("open", url).Start()
+	default:
+		return exec.Command("xdg-open", url).Start()
+	}
 }
 
 func detectLANIP() string {

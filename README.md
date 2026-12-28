@@ -2,7 +2,7 @@
 
 > 郑同学-无限乐章
 
-基于 Go 单二进制 + Three.js 的 3D 空间乐谱可视化与算法作曲系统。把 MIDI、文本记谱或实时生成的乐谱铺展成双轨大谱表，彩色音符小球沿旋律跳跃、拖尾、激起涟漪，并同步用 Web Audio 合成器演奏；同时内置 Streamable HTTP MCP 服务，可供 AI 助手直接调用作曲与乐谱库能力。
+基于 Go 单二进制（另提供 Node.js 版本）+ Three.js 的 3D 空间乐谱可视化与算法作曲系统。把 MIDI、文本记谱或实时生成的乐谱铺展成双轨大谱表，彩色音符小球沿旋律跳跃、拖尾、激起涟漪，并同步用 Web Audio 合成器演奏；同时内置 Streamable HTTP MCP 服务，可供 AI 助手直接调用作曲与乐谱库能力。
 
 ## 功能特性
 
@@ -19,9 +19,10 @@
 
 | 层次 | 技术 |
 | --- | --- |
-| 后端 | Go 1.26，标准库 `net/http`、`embed`，纯 Go SQLite `modernc.org/sqlite` |
+| 后端（Go 版） | Go 1.26，标准库 `net/http`、`embed`，纯 Go SQLite `modernc.org/sqlite` |
+| 后端（Node.js 版） | Node.js 20+，仅内置模块（`http`/`fs`/`os`/`path`），零第三方依赖；JSON 文件持久化或内存模式 |
 | 前端 | 原生 HTML/CSS/JS，Three.js r128 + OrbitControls（已内嵌，无 CDN 依赖），Web Audio API |
-| 部署 | 前后端资源全部编入单个可执行文件，运行期仅生成同目录 `scoremotion.db` |
+| 部署 | Go 版前后端资源编入单个可执行文件；Node.js 版单进程服务，支持函数计算/容器等 Node 20 托管环境 |
 
 ## 快速开始
 
@@ -45,6 +46,19 @@ go build -trimpath -ldflags "-s -w" -o scoremotion.exe .
 - 局域网：<http://<本机IP>:10030>（启动日志会自动打印）
 
 `-port` 可自定义监听端口，数据库自动创建在可执行文件同目录的 `scoremotion.db`。
+
+### Node.js 版本
+
+需要 Node.js 20+，无需 `npm install`（零第三方依赖），与 Go 版共用同一套前端与 HTTP/MCP 接口。
+
+```bash
+cd nodejs
+node server.js -port 10030      # 或 npm start
+```
+
+- 本机访问 <http://localhost:10030>；`-port` / `PORT` 环境变量可指定端口（默认 10030）。
+- 乐谱库默认持久化到 `nodejs/scoremotion.node.json`；设置 `SCOREMOTION_DATA_FILE` 可改路径，设置 `SCOREMOTION_STORE=memory` 则不落盘仅驻留内存（适用于无持久磁盘的云端部署）。
+- 运行单元测试：`cd nodejs && npm test`。
 
 ## HTTP API
 
@@ -94,6 +108,17 @@ go build -trimpath -ldflags "-s -w" -o scoremotion.exe .
 ├── generate.go                 # 算法作曲（音阶、和声进行、风格、低音声部）
 ├── mcp.go                      # Streamable HTTP MCP 服务与文档 UI
 ├── go.mod / go.sum             # Go 模块依赖
+├── nodejs/                     # Node.js 版本（与 Go 版功能对等，零第三方依赖）
+│   ├── server.js               # 入口、路由、静态资源服务、优雅退出
+│   ├── package.json            # 包元数据与脚本（npm start / npm test）
+│   ├── lib/
+│   │   ├── handlers.js         # HTTP API 处理器（含零依赖 multipart 解析）
+│   │   ├── store.js            # 乐谱库（JSON 文件持久化 / 内存模式）
+│   │   ├── midi.js             # 标准 MIDI 文件解析
+│   │   ├── notation.js         # 文本记谱、和弦名解析、内置示例
+│   │   ├── generate.js         # 算法作曲（音阶、和声进行、风格、低音声部）
+│   │   └── mcp.js              # Streamable HTTP MCP 服务与文档 UI
+│   └── test/smoke.test.js      # node:test 单元测试
 └── web/
     ├── index.html              # 页面结构
     └── assets/

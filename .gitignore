@@ -5,6 +5,11 @@
 *.sqlite
 *.sqlite3
 
+# Node.js 版本运行期文件
+node_modules/
+scoremotion.node.json
+*.corrupt-*
+
 # 编译产物与备份
 *.exe
 *.exe~
